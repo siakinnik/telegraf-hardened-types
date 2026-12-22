@@ -22,8 +22,9 @@ Adds the typings for [Bot API 10.4](https://core.telegram.org/bots/api-changelog
   (`EmojiTypeEmoji`, `EmojiTypeCustomEmoji`); `ChatShareThemeBackdrop`,
   `ChatShareThemeBackdrops` and `getChatShareThemeBackdrops`.
 - Gifts: `getUniqueGift` and `deleteBusinessAccountGift`.
-- Quotes from rich messages: `TextQuote.rich_texts` and
-  `ReplyParameters.quote_rich_texts`.
+- Quotes from rich messages: `TextQuote.rich_texts`, typed as `QuoteRichText`
+  because only some rich text variants are kept in quotes, and
+  `ReplyParameters.quote_rich_texts`, which accepts any `RichText`.
 - `MessageEntity.BankCardNumber` and `MessageEntity.TonAddress`,
   `RichText.TonAddress`.
 - `PaidMessagesWaived` service messages (`Message.PaidMessagesWaivedMessage`).
@@ -32,10 +33,14 @@ Adds the typings for [Bot API 10.4](https://core.telegram.org/bots/api-changelog
 
 ### Changed
 
-- Ephemeral replies to callback queries: `chat_id` is optional on the 14
-  ephemeral-capable send methods, and
-  `EphemeralMessageParameters.receiver_user_id` is optional. Code that reads
-  `receiver_user_id` must now handle `undefined`.
+- Ephemeral replies to callback queries: the 14 ephemeral-capable send methods
+  share `EphemeralSendTarget`. `chat_id` may be omitted only when
+  `ephemeral_message_parameters` has a `callback_query_id` and no
+  `receiver_user_id`.
+- `EphemeralMessageParameters` is now a union of `EphemeralMessageToUser` and
+  `EphemeralCallbackQueryReply`, so at least one of `receiver_user_id` and
+  `callback_query_id` is required. Code that reads `receiver_user_id` must
+  handle `undefined`, and interfaces can no longer extend the type.
 - `StoryAreaPosition` was renamed to `AreaPosition`. `StoryAreaPosition` stays
   as a deprecated alias.
 

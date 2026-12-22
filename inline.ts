@@ -598,14 +598,16 @@ export interface InlineQueryResultCachedAudio {
   input_message_content?: InputMessageContent;
 }
 
-/** This object represents the content of a message to be sent as a result of an inline query. Telegram clients currently support the following 6 types:
+/** This object represents the content of a message to be sent as a result of an inline query. Telegram clients currently support the following types:
 
 - InputTextMessageContent
 - InputRichMessageContent
 - InputLocationMessageContent
 - InputVenueMessageContent
 - InputContactMessageContent
-- InputInvoiceMessageContent */
+- InputInvoiceMessageContent
+- InputWidgetMessageContent
+- InputSharedWidgetMessageContent */
 export type InputMessageContent =
   | InputTextMessageContent
   | InputRichMessageContent

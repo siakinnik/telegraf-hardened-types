@@ -283,17 +283,28 @@ export type WidgetQueryType =
   | WidgetQueryTypeSignData
   | WidgetQueryTypeSentTransaction;
 
-/** This object describes a TON wallet of the user, which is used in a query from a widget. */
-export interface WidgetQueryWallet {
-  /** Address of the wallet */
-  address: string;
-  /** Balance of the wallet, in the smallest units of the cryptocurrency, as a decimal number */
-  amount: string;
-  /** Hex-encoded public key of the wallet; omitted if unknown */
-  public_key?: string;
-  /** Base64-encoded serialized StateInit of the wallet contract; omitted if and only if public_key is omitted */
-  state_init?: string;
-}
+/** This object describes a TON wallet of the user, which is used in a query from a widget. The fields public_key and state_init are either both present or both omitted. */
+export type WidgetQueryWallet =
+  & {
+    /** Address of the wallet */
+    address: string;
+    /** Balance of the wallet, in the smallest units of the cryptocurrency, as a decimal number */
+    amount: string;
+  }
+  & (
+    | {
+      /** Hex-encoded public key of the wallet; omitted if unknown */
+      public_key: string;
+      /** Base64-encoded serialized StateInit of the wallet contract; omitted if and only if public_key is omitted */
+      state_init: string;
+    }
+    | {
+      /** Hex-encoded public key of the wallet; omitted if unknown */
+      public_key?: undefined;
+      /** Base64-encoded serialized StateInit of the wallet contract; omitted if and only if public_key is omitted */
+      state_init?: undefined;
+    }
+  );
 
 /** This object represents an incoming query from a widget in a message sent by the bot or via the bot. Use answerWidgetQuery to answer the query. Each user can send at most 5 queries per 5 seconds to the bot from all its widgets. */
 export interface WidgetQuery {

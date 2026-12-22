@@ -394,15 +394,30 @@ export interface SuggestedPostParameters {
   send_date?: number;
 }
 
-/** Contains parameters of an ephemeral message that is shown only to a single user. */
-export interface EphemeralMessageParameters {
-  /** Unique identifier of the user to whom the ephemeral message must be shown; required unless the message is sent as an ephemeral reply to a callback query. If omitted, then the parameter chat_id of the method is ignored. If specified together with callback_query_id, then it must be the identifier of the user who pressed the button. */
-  receiver_user_id?: number;
-  /** Unique identifier of the callback query in response to which the ephemeral message is sent, if any. If specified and receiver_user_id is omitted, then the message is sent as an ephemeral reply to the callback query and will be shown only to the user who pressed the button. Ephemeral replies can't be sent to callback queries from messages in channel direct messages chats. */
+/** Parameters of an ephemeral message sent to an explicitly specified user. */
+export interface EphemeralMessageToUser {
+  /** Identifier of the user who will receive the message; required unless the message is sent as an ephemeral reply to a callback query. If specified together with callback_query_id, then it must be the identifier of the user who pressed the button. Must be omitted for messages sent in chats where the bot isn't a member, unless the message is a reply to an ephemeral message. It is not guaranteed that the user will receive the message, especially if they are offline. */
+  receiver_user_id: number;
+  /** Identifier of the callback query which triggered the message, if any. The bot must still answer the callback query using answerCallbackQuery. */
   callback_query_id?: string;
-  /** Pass True to replace the message that contained the callback button which triggered the ephemeral message */
+  /** Pass True if the ephemeral message must be shown in place of the original message. Must be False for callback queries from ephemeral messages, which must be edited using regular editEphemeralMessage… methods. */
   replace_callback_query_message?: boolean;
 }
+
+/** Parameters of an ephemeral reply to a callback query, which is shown only to the user who pressed the button. The parameter chat_id of the method is ignored. */
+export interface EphemeralCallbackQueryReply {
+  /** Must be omitted; the message is shown to the user who pressed the button */
+  receiver_user_id?: undefined;
+  /** Identifier of the callback query which triggered the message. Ephemeral replies can't be sent to callback queries from messages in channel direct messages chats. The bot must still answer the callback query using answerCallbackQuery. */
+  callback_query_id: string;
+  /** Pass True if the ephemeral message must be shown in place of the original message. Must be False for callback queries from ephemeral messages, which must be edited using regular editEphemeralMessage… methods. */
+  replace_callback_query_message?: boolean;
+}
+
+/** Describes the parameters of an ephemeral message to be sent. At least one of receiver_user_id and callback_query_id must be specified. */
+export type EphemeralMessageParameters =
+  | EphemeralMessageToUser
+  | EphemeralCallbackQueryReply;
 
 /** Describes a topic of a direct messages chat. */
 export interface DirectMessagesTopic {
@@ -614,7 +629,7 @@ export interface ChatMemberRestricted extends AbstractChatMember {
   can_send_voice_notes: boolean;
   /** True, if the user is allowed to send polls and checklists */
   can_send_polls: boolean;
-  /** True, if the user is allowed to send animations, games, stickers and use inline bots */
+  /** True, if the user is allowed to send animations, games, stickers, widgets and use inline bots */
   can_send_other_messages: boolean;
   /** True, if the user is allowed to add web page previews to their messages */
   can_add_web_page_previews: boolean;
@@ -702,7 +717,7 @@ export interface ChatPermissions {
   can_send_voice_notes?: boolean;
   /** True, if the user is allowed to send polls and checklists */
   can_send_polls?: boolean;
-  /** True, if the user is allowed to send animations, games, stickers and use inline bots */
+  /** True, if the user is allowed to send animations, games, stickers, widgets and use inline bots */
   can_send_other_messages?: boolean;
   /** True, if the user is allowed to add web page previews to their messages */
   can_add_web_page_previews?: boolean;

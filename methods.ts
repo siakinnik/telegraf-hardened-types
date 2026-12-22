@@ -76,6 +76,7 @@ import type { Update } from "./update.ts";
 import { InputPollOption } from "./message.ts";
 import type {
   BotAccessSettings,
+  EphemeralCallbackQueryReply,
   EphemeralMessageParameters,
 } from "./manage.ts";
 
@@ -93,6 +94,21 @@ export type Ret<F> = {
 };
 
 type UnionKeys<T> = T extends T ? keyof T : never;
+
+/** Target of a method that can send ephemeral messages. The parameter chat_id may be omitted only for ephemeral replies to callback queries. */
+export type EphemeralSendTarget =
+  | {
+    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
+    chat_id: number | string;
+    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
+    ephemeral_message_parameters?: EphemeralMessageParameters;
+  }
+  | {
+    /** Ignored for ephemeral replies to callback queries */
+    chat_id?: number | string;
+    /** Parameters of the ephemeral reply to a callback query, visible only to the user who pressed the button */
+    ephemeral_message_parameters: EphemeralCallbackQueryReply;
+  };
 
 /** Wrapper type to bundle all methods of the Telegram Bot API */
 export type ApiMethods<F> = {
@@ -162,11 +178,9 @@ export type ApiMethods<F> = {
   close(): true;
 
   /** Use this method to send text messages. On success, the sent Message is returned. */
-  sendMessage(args: {
+  sendMessage(args: EphemeralSendTarget & {
     /** Unique identifier of the business connection on behalf of which the message will be sent */
     business_connection_id?: string;
-    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
-    chat_id?: number | string;
     /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
     message_thread_id?: number;
     /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
@@ -191,8 +205,6 @@ export type ApiMethods<F> = {
     suggested_post_parameters?: SuggestedPostParameters;
     /** Description of the message to reply to */
     reply_parameters?: ReplyParameters;
-    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
-    ephemeral_message_parameters?: EphemeralMessageParameters;
     /** Additional interface options. A object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user */
     reply_markup?:
       | InlineKeyboardMarkup
@@ -202,11 +214,9 @@ export type ApiMethods<F> = {
   }): Message.TextMessage & Message.BusinessSentMessage;
 
   /** Use this method to send a rich message combining formatted text, tables, media collages, buttons, and file attachments. On success, the sent Message is returned. */
-  sendRichMessage(args: {
+  sendRichMessage(args: EphemeralSendTarget & {
     /** Unique identifier of the business connection on behalf of which the message will be sent */
     business_connection_id?: string;
-    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
-    chat_id?: number | string;
     /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
     message_thread_id?: number;
     /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
@@ -225,8 +235,6 @@ export type ApiMethods<F> = {
     suggested_post_parameters?: SuggestedPostParameters;
     /** Description of the message to reply to */
     reply_parameters?: ReplyParameters;
-    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
-    ephemeral_message_parameters?: EphemeralMessageParameters;
     /** Additional interface options. An object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user */
     reply_markup?:
       | InlineKeyboardMarkup
@@ -277,7 +285,7 @@ export type ApiMethods<F> = {
     protect_content?: boolean;
   }): MessageId[];
 
-  /** Use this method to copy messages of any kind. Service messages, paid media messages, giveaway messages, giveaway winners messages, and invoice messages can't be copied. A quiz poll can be copied only if the value of the field correct_option_id is known to the bot. The method is analogous to the method forwardMessage, but the copied message doesn't have a link to the original message. Returns the MessageId of the sent message on success. */
+  /** Use this method to copy messages of any kind. Service messages, paid media messages, giveaway messages, giveaway winners messages, invoice messages, and widget messages can't be copied. A quiz poll can be copied only if the value of the field correct_option_ids is known to the bot. The method is analogous to the method forwardMessage, but the copied message doesn't have a link to the original message. Returns the MessageId of the sent message on success. */
   copyMessage(args: {
     /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`) */
     chat_id: number | string;
@@ -319,7 +327,7 @@ export type ApiMethods<F> = {
       | ForceReply;
   }): MessageId;
 
-  /** Use this method to copy messages of any kind. If some of the specified messages can't be found or copied, they are skipped. Service messages, paid media messages, giveaway messages, giveaway winners messages, and invoice messages can't be copied. A quiz poll can be copied only if the value of the field correct_option_id is known to the bot. The method is analogous to the method forwardMessages, but the copied messages don't have a link to the original message. Album grouping is kept for copied messages. On success, an array of MessageId of the sent messages is returned. */
+  /** Use this method to copy messages of any kind. If some of the specified messages can't be found or copied, they are skipped. Service messages, paid media messages, giveaway messages, giveaway winners messages, invoice messages, and widget messages can't be copied. A quiz poll can be copied only if the value of the field correct_option_ids is known to the bot. The method is analogous to the method forwardMessages, but the copied messages don't have a link to the original message. Album grouping is kept for copied messages. On success, an array of MessageId of the sent messages is returned. */
   copyMessages(args: {
     /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`) */
     chat_id: number | string;
@@ -340,11 +348,9 @@ export type ApiMethods<F> = {
   }): MessageId[];
 
   /** Use this method to send photos. On success, the sent Message is returned. */
-  sendPhoto(args: {
+  sendPhoto(args: EphemeralSendTarget & {
     /** Unique identifier of the business connection on behalf of which the message will be sent */
     business_connection_id?: string;
-    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
-    chat_id?: number | string;
     /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
     message_thread_id?: number;
     /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
@@ -373,8 +379,6 @@ export type ApiMethods<F> = {
     suggested_post_parameters?: SuggestedPostParameters;
     /** Description of the message to reply to */
     reply_parameters?: ReplyParameters;
-    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
-    ephemeral_message_parameters?: EphemeralMessageParameters;
     /** Additional interface options. An object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user */
     reply_markup?:
       | InlineKeyboardMarkup
@@ -384,11 +388,9 @@ export type ApiMethods<F> = {
   }): Message.PhotoMessage & Message.BusinessSentMessage;
 
   /** Use this method to send live photos. On success, the sent Message is returned. */
-  sendLivePhoto(args: {
+  sendLivePhoto(args: EphemeralSendTarget & {
     /** Unique identifier of the business connection on behalf of which the message will be sent */
     business_connection_id?: string;
-    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
-    chat_id?: number | string;
     /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
     message_thread_id?: number;
     /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
@@ -419,8 +421,6 @@ export type ApiMethods<F> = {
     suggested_post_parameters?: SuggestedPostParameters;
     /** Description of the message to reply to */
     reply_parameters?: ReplyParameters;
-    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
-    ephemeral_message_parameters?: EphemeralMessageParameters;
     /** Additional interface options. An object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user */
     reply_markup?:
       | InlineKeyboardMarkup
@@ -432,11 +432,9 @@ export type ApiMethods<F> = {
   /** Use this method to send audio files, if you want Telegram clients to display them in the music player. Your audio must be in the .MP3 or .M4A format. On success, the sent Message is returned. Bots can currently send audio files of up to 50 MB in size, this limit may be changed in the future.
 
   For sending voice messages, use the sendVoice method instead. */
-  sendAudio(args: {
+  sendAudio(args: EphemeralSendTarget & {
     /** Unique identifier of the business connection on behalf of which the message will be sent */
     business_connection_id?: string;
-    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
-    chat_id?: number | string;
     /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
     message_thread_id?: number;
     /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
@@ -469,8 +467,6 @@ export type ApiMethods<F> = {
     suggested_post_parameters?: SuggestedPostParameters;
     /** Description of the message to reply to */
     reply_parameters?: ReplyParameters;
-    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
-    ephemeral_message_parameters?: EphemeralMessageParameters;
     /** Additional interface options. An object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user */
     reply_markup?:
       | InlineKeyboardMarkup
@@ -480,11 +476,9 @@ export type ApiMethods<F> = {
   }): Message.AudioMessage & Message.BusinessSentMessage;
 
   /** Use this method to send general files. On success, the sent Message is returned. Bots can currently send files of any type of up to 50 MB in size, this limit may be changed in the future. */
-  sendDocument(args: {
+  sendDocument(args: EphemeralSendTarget & {
     /** Unique identifier of the business connection on behalf of which the message will be sent */
     business_connection_id?: string;
-    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
-    chat_id?: number | string;
     /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
     message_thread_id?: number;
     /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
@@ -513,8 +507,6 @@ export type ApiMethods<F> = {
     suggested_post_parameters?: SuggestedPostParameters;
     /** Description of the message to reply to */
     reply_parameters?: ReplyParameters;
-    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
-    ephemeral_message_parameters?: EphemeralMessageParameters;
     /** Additional interface options. An object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user */
     reply_markup?:
       | InlineKeyboardMarkup
@@ -524,11 +516,9 @@ export type ApiMethods<F> = {
   }): Message.DocumentMessage & Message.BusinessSentMessage;
 
   /** Use this method to send video files, Telegram clients support MPEG4 videos (other formats may be sent as Document). On success, the sent Message is returned. Bots can currently send video files of up to 50 MB in size, this limit may be changed in the future. */
-  sendVideo(args: {
+  sendVideo(args: EphemeralSendTarget & {
     /** Unique identifier of the business connection on behalf of which the message will be sent */
     business_connection_id?: string;
-    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
-    chat_id?: number | string;
     /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
     message_thread_id?: number;
     /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
@@ -571,8 +561,6 @@ export type ApiMethods<F> = {
     suggested_post_parameters?: SuggestedPostParameters;
     /** Description of the message to reply to */
     reply_parameters?: ReplyParameters;
-    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
-    ephemeral_message_parameters?: EphemeralMessageParameters;
     /** Additional interface options. An object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user */
     reply_markup?:
       | InlineKeyboardMarkup
@@ -582,11 +570,9 @@ export type ApiMethods<F> = {
   }): Message.VideoMessage & Message.BusinessSentMessage;
 
   /** Use this method to send animation files (GIF or H.264/MPEG-4 AVC video without sound). On success, the sent Message is returned. Bots can currently send animation files of up to 50 MB in size, this limit may be changed in the future. */
-  sendAnimation(args: {
+  sendAnimation(args: EphemeralSendTarget & {
     /** Unique identifier of the business connection on behalf of which the message will be sent */
     business_connection_id?: string;
-    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
-    chat_id?: number | string;
     /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
     message_thread_id?: number;
     /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
@@ -623,8 +609,6 @@ export type ApiMethods<F> = {
     suggested_post_parameters?: SuggestedPostParameters;
     /** Description of the message to reply to */
     reply_parameters?: ReplyParameters;
-    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
-    ephemeral_message_parameters?: EphemeralMessageParameters;
     /** Additional interface options. An object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user */
     reply_markup?:
       | InlineKeyboardMarkup
@@ -634,11 +618,9 @@ export type ApiMethods<F> = {
   }): Message.AnimationMessage & Message.BusinessSentMessage;
 
   /** Use this method to send audio files, if you want Telegram clients to display the file as a playable voice message. For this to work, your audio must be in an .OGG file encoded with OPUS, or in .MP3 format, or in .M4A format (other formats may be sent as Audio or Document). On success, the sent Message is returned. Bots can currently send voice messages of up to 50 MB in size, this limit may be changed in the future. */
-  sendVoice(args: {
+  sendVoice(args: EphemeralSendTarget & {
     /** Unique identifier of the business connection on behalf of which the message will be sent */
     business_connection_id?: string;
-    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
-    chat_id?: number | string;
     /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
     message_thread_id?: number;
     /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
@@ -665,8 +647,6 @@ export type ApiMethods<F> = {
     suggested_post_parameters?: SuggestedPostParameters;
     /** Description of the message to reply to */
     reply_parameters?: ReplyParameters;
-    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
-    ephemeral_message_parameters?: EphemeralMessageParameters;
     /** Additional interface options. An object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user */
     reply_markup?:
       | InlineKeyboardMarkup
@@ -677,11 +657,9 @@ export type ApiMethods<F> = {
 
   /** Use this method to send video messages. On success, the sent Message is returned.
   As of v.4.0, Telegram clients support rounded square MPEG4 videos of up to 1 minute long. */
-  sendVideoNote(args: {
+  sendVideoNote(args: EphemeralSendTarget & {
     /** Unique identifier of the business connection on behalf of which the message will be sent */
     business_connection_id?: string;
-    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
-    chat_id?: number | string;
     /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
     message_thread_id?: number;
     /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
@@ -706,8 +684,6 @@ export type ApiMethods<F> = {
     suggested_post_parameters?: SuggestedPostParameters;
     /** Description of the message to reply to */
     reply_parameters?: ReplyParameters;
-    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
-    ephemeral_message_parameters?: EphemeralMessageParameters;
     /** Additional interface options. An object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user */
     reply_markup?:
       | InlineKeyboardMarkup
@@ -797,11 +773,9 @@ export type ApiMethods<F> = {
   >;
 
   /** Use this method to send point on the map. On success, the sent Message is returned. */
-  sendLocation(args: {
+  sendLocation(args: EphemeralSendTarget & {
     /** Unique identifier of the business connection on behalf of which the message will be sent */
     business_connection_id?: string;
-    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
-    chat_id?: number | string;
     /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
     message_thread_id?: number;
     /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
@@ -830,8 +804,6 @@ export type ApiMethods<F> = {
     suggested_post_parameters?: SuggestedPostParameters;
     /** Description of the message to reply to */
     reply_parameters?: ReplyParameters;
-    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
-    ephemeral_message_parameters?: EphemeralMessageParameters;
     /** Additional interface options. An object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user */
     reply_markup?:
       | InlineKeyboardMarkup
@@ -841,11 +813,9 @@ export type ApiMethods<F> = {
   }): Message.LocationMessage & Message.BusinessSentMessage;
 
   /** Use this method to send information about a venue. On success, the sent Message is returned. */
-  sendVenue(args: {
+  sendVenue(args: EphemeralSendTarget & {
     /** Unique identifier of the business connection on behalf of which the message will be sent */
     business_connection_id?: string;
-    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
-    chat_id?: number | string;
     /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
     message_thread_id?: number;
     /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
@@ -878,8 +848,6 @@ export type ApiMethods<F> = {
     suggested_post_parameters?: SuggestedPostParameters;
     /** Description of the message to reply to */
     reply_parameters?: ReplyParameters;
-    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
-    ephemeral_message_parameters?: EphemeralMessageParameters;
     /** Additional interface options. An object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user */
     reply_markup?:
       | InlineKeyboardMarkup
@@ -889,11 +857,9 @@ export type ApiMethods<F> = {
   }): Message.VenueMessage & Message.BusinessSentMessage;
 
   /** Use this method to send phone contacts. On success, the sent Message is returned. */
-  sendContact(args: {
+  sendContact(args: EphemeralSendTarget & {
     /** Unique identifier of the business connection on behalf of which the message will be sent */
     business_connection_id?: string;
-    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
-    chat_id?: number | string;
     /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
     message_thread_id?: number;
     /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
@@ -918,8 +884,6 @@ export type ApiMethods<F> = {
     suggested_post_parameters?: SuggestedPostParameters;
     /** Description of the message to reply to */
     reply_parameters?: ReplyParameters;
-    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
-    ephemeral_message_parameters?: EphemeralMessageParameters;
     /** Additional interface options. An object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user */
     reply_markup?:
       | InlineKeyboardMarkup
@@ -2384,18 +2348,33 @@ export type ApiMethods<F> = {
   }): Update.Edited & Message.ChecklistMessage & Message.BusinessSentMessage;
 
   /** Use this method to edit data of a widget in a message sent by the bot or via the bot (for inline bots). Public data of a shared widget can be changed at most once per second. On success, True is returned. */
-  editMessageWidgetData(args: {
-    /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target channel (in the format `@channelusername`) */
-    chat_id?: number | string;
-    /** Required if inline_message_id is not specified. Identifier of the message with the widget */
-    message_id?: number;
-    /** Required if chat_id and message_id are not specified. Identifier of the inline message */
-    inline_message_id?: string;
-    /** New public data of the widget, 0-1024 bytes; pass an empty string to remove the public data. If omitted, then the public data isn't changed. */
-    public_data?: string;
-    /** New data of the widget, which is specific to the message, 0-1024 bytes; pass an empty string to remove the data. If omitted, then the data isn't changed. */
-    chat_data?: string;
-  }): true;
+  editMessageWidgetData(
+    args:
+      & (
+        | {
+          /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target channel (in the format `@channelusername`) */
+          chat_id: number | string;
+          /** Required if inline_message_id is not specified. Identifier of the message with the widget */
+          message_id: number;
+          /** Required if chat_id and message_id are not specified. Identifier of the inline message */
+          inline_message_id?: undefined;
+        }
+        | {
+          /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target channel (in the format `@channelusername`) */
+          chat_id?: undefined;
+          /** Required if inline_message_id is not specified. Identifier of the message with the widget */
+          message_id?: undefined;
+          /** Required if chat_id and message_id are not specified. Identifier of the inline message */
+          inline_message_id: string;
+        }
+      )
+      & {
+        /** New public data of the widget, 0-1024 bytes; pass an empty string to remove the public data. If omitted, then the public data isn't changed. */
+        public_data?: string;
+        /** New data of the widget, which is specific to the message, 0-1024 bytes; pass an empty string to remove the data. If omitted, then the data isn't changed. */
+        chat_data?: string;
+      },
+  ): true;
 
   /** Use this method to edit public data of a shared widget created by the bot. A shared widget can be edited at most once per second. On success, True is returned. */
   editSharedWidgetData(args: {
@@ -2599,11 +2578,9 @@ export type ApiMethods<F> = {
   }): true;
 
   /** Use this method to send static .WEBP, animated .TGS, or video .WEBM stickers. On success, the sent Message is returned. */
-  sendSticker(args: {
+  sendSticker(args: EphemeralSendTarget & {
     /** Unique identifier of the business connection on behalf of which the message will be sent */
     business_connection_id?: string;
-    /** Unique identifier for the target chat or username of the target channel (in the format `@channelusername`); required unless the message is sent as an ephemeral reply to a callback query */
-    chat_id?: number | string;
     /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
     message_thread_id?: number;
     /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
@@ -2624,8 +2601,6 @@ export type ApiMethods<F> = {
     suggested_post_parameters?: SuggestedPostParameters;
     /** Description of the message to reply to */
     reply_parameters?: ReplyParameters;
-    /** If specified, the message will be sent as an ephemeral message, visible only to the specified user or, for ephemeral replies to callback queries, only to the user who pressed the button */
-    ephemeral_message_parameters?: EphemeralMessageParameters;
     /** Additional interface options. An object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user */
     reply_markup?:
       | InlineKeyboardMarkup

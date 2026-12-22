@@ -862,13 +862,13 @@ export type MessageEntity =
 
 /** This object contains information about the quoted part of a message that is replied to by the given message. */
 export interface TextQuote {
-  /** Text of the quoted part of a message that is replied to by the given message */
+  /** Text of the quoted part of a message that is replied to by the given message; may be empty if the quote was chosen from a rich message */
   text: string;
   /** Special entities that appear in the quote. Currently, only bold, italic, underline, strikethrough, spoiler, custom_emoji, and date_time entities are kept in quotes. */
   entities?: MessageEntity[];
   /** Rich text of the quote if it was chosen from a rich message. May contain only plain text, RichTextBold, RichTextItalic, RichTextUnderline, RichTextStrikethrough, RichTextSpoiler, RichTextSubscript, RichTextSuperscript, RichTextDateTime, RichTextCustomEmoji, RichTextMathematicalExpression, and arrays of them. */
-  rich_texts?: RichText[];
-  /** Approximate quote position in the original message in UTF-16 code units as specified by the sender */
+  rich_texts?: QuoteRichText[];
+  /** Approximate quote position in the original message in UTF-16 code units as specified by the sender. For quotes from rich messages, it is the position in the text formed by joining plain texts of all quotable texts of the message, separated by line feeds. */
   position: number;
   /** True, if the quote was chosen manually by the message sender. Otherwise, the quote was added automatically by the server. */
   is_manual?: true;
@@ -1612,6 +1612,35 @@ export type RichText =
   | RichText.AnchorLink
   | RichText.Reference
   | RichText.ReferenceLink;
+
+/** Formatted text in a quote, whose nested text may contain only the variants that are kept in quotes */
+export interface QuoteFormattedText<Type extends string> {
+  /** Type of the rich text */
+  type: Type;
+  /** The text */
+  text: QuoteRichText;
+}
+
+/** Formatted date and time in a quote */
+export interface QuoteDateTime extends Omit<RichText.DateTime, "text"> {
+  /** The text */
+  text: QuoteRichText;
+}
+
+/** Rich text received in a quote from a rich message. May contain only plain text, RichTextBold, RichTextItalic, RichTextUnderline, RichTextStrikethrough, RichTextSpoiler, RichTextSubscript, RichTextSuperscript, RichTextDateTime, RichTextCustomEmoji, RichTextMathematicalExpression, and arrays of them. */
+export type QuoteRichText =
+  | string
+  | QuoteRichText[]
+  | QuoteFormattedText<"bold">
+  | QuoteFormattedText<"italic">
+  | QuoteFormattedText<"underline">
+  | QuoteFormattedText<"strikethrough">
+  | QuoteFormattedText<"spoiler">
+  | QuoteFormattedText<"subscript">
+  | QuoteFormattedText<"superscript">
+  | QuoteDateTime
+  | RichText.CustomEmoji
+  | RichText.MathematicalExpression;
 
 /** This object represents a paragraph of formatted text within a rich message, corresponding to the HTML tag `<p>`. */
 export interface RichBlockParagraph {
